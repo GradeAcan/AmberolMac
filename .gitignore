@@ -9,3 +9,4 @@ build/
 .build/
 AmberolMac
 
+compile_commands.json

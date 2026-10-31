@@ -51,7 +51,13 @@ cat << 'EOF' > "$BUNDLE/Contents/Info.plist"
 EOF
 
 # 3. Compilation Swift optimisée directement dans le bundle
-swiftc -O -parse-as-library main.swift -o "$BUNDLE/Contents/MacOS/$APP_NAME"
+swiftc -O -parse-as-library main.swift \
+    Models/song.swift \
+    Models/repeatMode.swift \
+    Audio/audioEngine.swift \
+    Views/contentView.swift \
+    -o "$BUNDLE/Contents/MacOS/$APP_NAME"
+
 
 # 4. Signature ad-hoc obligatoire pour débloquer le MediaRemote / Control Center
 codesign --force --deep -s - "$BUNDLE"
