@@ -10,3 +10,4 @@ build/
 AmberolMac
 
 compile_commands.json
+build-release.sh

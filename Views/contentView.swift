@@ -2,7 +2,9 @@ import SwiftUI
 import AppKit
 
 struct ContentView: View {
+    let appDelegate: FollowURL
     @StateObject private var engine = AudioEngine()
+    
     @State private var isTargeted = false
 
     var body: some View {
@@ -181,6 +183,10 @@ struct ContentView: View {
             }
             return true
         }
+        .onAppear {
+            appDelegate.engine = engine
+            appDelegate.engineDidBecomeReady()
+        }   
     }
 
     func formatTime(_ seconds: Double) -> String {

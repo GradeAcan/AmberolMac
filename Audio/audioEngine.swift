@@ -16,6 +16,7 @@ final class AudioEngine: ObservableObject {
     @Published var isPlaying = false
     @Published var progress: Double = 0.0
     @Published var duration: Double = 1.0
+    @Published var isReady = false
 
     @Published var repeatMode: RepeatMode = .off
     @Published var isShuffle = false
@@ -31,6 +32,7 @@ final class AudioEngine: ObservableObject {
 
     init() {
         setupRemoteTransportControls()
+        isReady = true
     }
 
     deinit {
@@ -81,7 +83,7 @@ final class AudioEngine: ObservableObject {
             await MainActor.run {
                 let wasEmpty = self.playlist.isEmpty
                 self.playlist.append(contentsOf: newSongs)
-                if wasEmpty, !self.playlist.isEmpty {
+                if wasEmpty && !self.playlist.isEmpty { //
                     self.currentIndex = 0
                 }
             }
@@ -187,7 +189,7 @@ final class AudioEngine: ObservableObject {
     }
 
     private func playRandTrack() {
-        guard !playlist.isEmpty else { return }
+        guard !playlist.isEmpty else { return } //continue if playlist is not empty, else return from the function
         if playlist.count == 1 {
             currentIndex = 0
             return
@@ -260,7 +262,7 @@ final class AudioEngine: ObservableObject {
     }
 
     func skipNext() {
-        guard !playlist.isEmpty else { return }
+        guard !playlist.isEmpty else { return } //if playlist is empty, return, else continue
         if isShuffle {
             playRandTrack()
         } else {

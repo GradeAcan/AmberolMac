@@ -1,29 +1,46 @@
 # AmberolMac
 
-A native, and (hopefully) minimal-resource audio player for macOS, inspired by the minimalist design philosophy of [Amberol](https://github.com/adamjatim/amberol?tab=readme-ov-file).
+A native, hopefully minimal-resource audio player for macOS, inspired by the design philosophy of [Amberol](https://github.com/adamjatim/amberol).
 
 ## Features
 
-- **Native Stack**: Written entirely from scratch in Swift and SwiftUI using `AVFoundation`.
-- **No Bullshit**: Ultra-lightweight footprint (~3.5% CPU usage, ~87-120MB RAM).
-- **Dynamic UI**: Dynamic blurred background that adapts to the current track's album artwork.
-- **macOS Integration**: Full support for `MPRemoteCommandCenter` (Control Center, hardware media keys).
-- **QoL Controls**: Playlist drag-and-drop, shuffle, loop modes (`off`, `all`, `one`), and seamless auto-play.
+- **Native Stack:** Written in Swift and SwiftUI, powered by `AVFoundation`.
+- **No Bullshit:** Lightweight resource footprint (approximately 3.5% CPU and 87–120 MB RAM in observed usage).
+- **Dynamic UI:** Blurred background that adapts to the current track's album artwork.
+- **macOS Integration:** Support for `MPRemoteCommandCenter`, including Control Center and hardware media keys.
+- **QoL Controls:** Playlist drag-and-drop, shuffle, repeat modes (`off`, `all`, `one`), and automatic track progression.
+- **Universal Binary:** Native support for both Apple Silicon (`arm64`) and Intel (`x86_64`) Macs.
 
 ## Building from Source
 
-No Xcode or paid developer account required. You can build the application manually using the provided automation script:
-#### It is a bit messy, so you can build from source (if you can even call it that) but i'll also try and keep a "releases" tab updated.
+No Xcode or paid Apple Developer account required.
+
+The project uses Apple's Swift compiler and command-line tools directly. Build automation is provided through `build.sh`.
 
 ```bash
 git clone https://github.com/GradeAcan/AmberolMac.git
 cd AmberolMac
 ./build.sh
 ```
-Troubleshooting (Quarantine)
 
-Because the binary is built locally with ad-hoc signing, macOS might restrict it upon first launch. If the system blocks the application, simply clear the quarantine attribute via terminal:
-```Bash
+The resulting application bundle will be available as `AmberolMac.app`.
 
+### Releases
+
+Prebuilt application bundles are available in the [Releases](https://github.com/GradeAcan/AmberolMac/releases) section.
+
+Releases are distributed as ZIP archives.
+
+## Troubleshooting
+
+### Gatekeeper / Quarantine
+
+Locally built, ad-hoc signed applications may be blocked by macOS Gatekeeper when downloaded or transferred from another machine.
+
+If you trust the application and have verified its origin, you can remove the quarantine attribute:
+
+```bash
 xattr -cr AmberolMac.app
 ```
+
+This removes quarantine metadata; it does not notarize the application or change its code signature.

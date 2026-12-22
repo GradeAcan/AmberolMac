@@ -3,6 +3,7 @@ set -e
 
 APP_NAME="AmberolMac"
 BUNDLE="$APP_NAME.app"
+BUILD_DIR="Build"
 
 echo "🔨 Construction, packaging et signature de $BUNDLE..."
 
@@ -10,6 +11,7 @@ echo "🔨 Construction, packaging et signature de $BUNDLE..."
 rm -rf "$BUNDLE"
 mkdir -p "$BUNDLE/Contents/MacOS"
 mkdir -p "$BUNDLE/Contents/Resources"
+mkdir -p "$BUILD_DIR"
 
 # 2. Génération d'un Info.plist complet avec types de documents supportés
 cat << 'EOF' > "$BUNDLE/Contents/Info.plist"
@@ -50,16 +52,36 @@ cat << 'EOF' > "$BUNDLE/Contents/Info.plist"
 </plist>
 EOF
 
-# 3. Compilation Swift optimisée directement dans le bundle
-swiftc -O -parse-as-library main.swift \
+# 3. Compilation Swift optimisée pour le bundle
+swiftc -target arm64-apple-macosx15.0 \
+    -O -parse-as-library main.swift \
     Models/song.swift \
     Models/repeatMode.swift \
     Audio/audioEngine.swift \
     Views/contentView.swift \
-    -o "$BUNDLE/Contents/MacOS/$APP_NAME"
+    Storage/followURL.swift \
+    -o "$BUILD_DIR/AmberolMac-Aarch64"
 
+swiftc -target x86_64-apple-macosx15.0 \
+    -O -parse-as-library main.swift \
+    Models/song.swift \
+    Models/repeatMode.swift \
+    Audio/audioEngine.swift \
+    Views/contentView.swift \
+    Storage/followURL.swift \
+    -o "$BUILD_DIR/AmberolMac-x86_64"
 
-# 4. Signature ad-hoc obligatoire pour débloquer le MediaRemote / Control Center
+# 4. Création d'un binaire Mach-O universel
+lipo -create \
+    "$BUILD_DIR/AmberolMac-Aarch64" \
+    "$BUILD_DIR/AmberolMac-x86_64" \
+    -output "$BUNDLE/Contents/MacOS/$APP_NAME"
+
+lipo -archs "$BUNDLE/Contents/MacOS/$APP_NAME"
+
+# 5. Signature ad-hoc obligatoire pour débloquer le MediaRemote / Control Center
 codesign --force --deep -s - "$BUNDLE"
 
 echo "✨ Application prête et signée avec succès !"
+
+rm -rf "$BUILD_DIR"
